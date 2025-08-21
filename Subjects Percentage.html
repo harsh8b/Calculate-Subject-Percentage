@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>5-Subject Percentage Calculator</title>
+<style>
+  :root{
+    --bg:#0f1226; --card:#171a35; --muted:#8b90b3; --text:#e9ecff; --accent:#6c7cff; --ok:#31d0aa; --warn:#ffb020; --err:#ff5d6c;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial; color:var(--text);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #27306b22 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #6c7cff14 0%, transparent 55%),
+      var(--bg);
+    min-height:100svh; display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .wrap{width:100%; max-width:960px; display:grid; gap:18px}
+  .title{font-weight:700; font-size:clamp(20px,3.8vw,28px); letter-spacing:.3px}
+  .subtitle{color:var(--muted); font-size:14px; margin-top:-6px}
+
+  .grid{
+    display:grid; gap:18px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width:900px){
+    .grid{grid-template-columns: 1.2fr .8fr;}
+  }
+
+  .card{
+    background:linear-gradient(180deg,#1a1e3e, #151836);
+    border:1px solid #2a2f5a;
+    border-radius:18px; padding:16px 16px 18px; box-shadow:0 10px 30px #00000040;
+  }
+  .inputs{display:grid; gap:12px; grid-template-columns: 1fr 1fr;}
+  @media (max-width:520px){ .inputs{grid-template-columns: 1fr;} }
+
+  label{font-size:12px; color:var(--muted); margin-bottom:6px; display:block}
+  input[type="number"]{
+    width:100%; padding:12px 14px; font-size:16px; color:var(--text);
+    background:#101331; border:1px solid #2a2f5a; border-radius:12px; outline:none;
+  }
+  input[type="number"]:focus{border-color:#7d8bff; box-shadow:0 0 0 3px #7d8bff22}
+
+  .row{display:flex; gap:10px; flex-wrap:wrap}
+  .btn{
+    border:0; cursor:pointer; border-radius:12px; padding:12px 16px; font-weight:600; transition:.2s transform, .2s opacity;
+  }
+  .btn-primary{background:linear-gradient(135deg,#6c7cff,#4d5bff); color:#fff}
+  .btn-secondary{background:#22264e; color:#cbd1ff}
+  .btn:active{transform:scale(.98)}
+  .hint{color:var(--muted); font-size:12px}
+
+  .stats{
+    display:grid; gap:14px; grid-template-columns: repeat(3, 1fr);
+  }
+  @media (max-width:520px){ .stats{grid-template-columns: 1fr; } }
+
+  .pill{
+    background:#121538; border:1px solid #2a2f5a; border-radius:14px; padding:12px
+  }
+  .pill .k{font-size:12px; color:var(--muted)}
+  .pill .v{font-size:20px; font-weight:700; margin-top:4px}
+
+  /* Progress Ring (conic-gradient) */
+  .ring-wrap{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .ring{
+    --p:0; /* percentage 0–100 injected via JS */
+    width:120px; aspect-ratio:1;
+    background:
+      radial-gradient(closest-side,#0f1226 78%, transparent 80% 100%),
+      conic-gradient(var(--accent) calc(var(--p)*1%), #2a2f5a 0);
+    border-radius:50%;
+    display:grid; place-items:center;
+  }
+  .ring span{font-weight:800; font-size:22px}
+
+  /* Mini bar chart */
+  .bars{display:flex; gap:10px; align-items:flex-end; height:120px; margin-top:6px}
+  .bar{
+    width:18%; min-width:48px; background:linear-gradient(180deg,#6c7cff,#3e48b8);
+    border-radius:10px 10px 6px 6px; position:relative; transition:height .5s ease;
+    height:10%;
+  }
+  .bar::after{
+    content:attr(data-label); position:absolute; bottom:-20px; left:50%; transform:translateX(-50%);
+    font-size:12px; color:var(--muted);
+  }
+
+  .msg{margin-top:10px; font-size:13px}
+  .msg.err{color:var(--err)} .msg.warn{color:var(--warn)} .msg.ok{color:var(--ok)}
+
+  .footer{
+    color:#99a1ffad; font-size:12px; text-align:center; margin-top:6px
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <div>
+      <div class="title">5-Subject Percentage Calculator</div>
+      <div class="subtitle">Enter marks (0–100 each). See total, average, percentage, grade & a mini graph.</div>
+    </div>
+
+    <section class="grid">
+      <!-- Left: Inputs -->
+      <div class="card">
+        <div class="inputs">
+          <div>
+            <label>Subject 1</label>
+            <input type="number" id="m1" placeholder="e.g., 76" inputmode="decimal" min="0" max="100">
+          </div>
+          <div>
+            <label>Subject 2</label>
+            <input type="number" id="m2" placeholder="e.g., 84" inputmode="decimal" min="0" max="100">
+          </div>
+          <div>
+            <label>Subject 3</label>
+            <input type="number" id="m3" placeholder="e.g., 91" inputmode="decimal" min="0" max="100">
+          </div>
+          <div>
+            <label>Subject 4</label>
+            <input type="number" id="m4" placeholder="e.g., 65" inputmode="decimal" min="0" max="100">
+          </div>
+          <div>
+            <label>Subject 5</label>
+            <input type="number" id="m5" placeholder="e.g., 88" inputmode="decimal" min="0" max="100">
+          </div>
+          <div>
+            <label>Total per subject</label>
+            <input type="number" id="maxEach" placeholder="Default 100" inputmode="decimal" min="1" value="100">
+            <div class="hint">Agar har subject 100 se alag hai, yahan change karo.</div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn btn-primary" id="calcBtn">Calculate</button>
+          <button class="btn btn-secondary" id="clearBtn">Clear</button>
+        </div>
+        <div id="msg" class="msg"></div>
+      </div>
+
+      <!-- Right: Results -->
+      <div class="card">
+        <div class="ring-wrap">
+          <div class="ring" id="ring" aria-label="Overall Percentage"><span id="pct">0%</span></div>
+          <div class="stats">
+            <div class="pill"><div class="k">Total</div><div class="v" id="total">0 / 500</div></div>
+            <div class="pill"><div class="k">Average</div><div class="v" id="avg">0.00</div></div>
+            <div class="pill"><div class="k">Grade</div><div class="v" id="grade">-</div></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <div style="font-weight:700">Marks Chart</div>
+            <div class="hint">Height = marks%</div>
+          </div>
+          <div class="bars">
+            <div class="bar" id="b1" data-label="S1"></div>
+            <div class="bar" id="b2" data-label="S2"></div>
+            <div class="bar" id="b3" data-label="S3"></div>
+            <div class="bar" id="b4" data-label="S4"></div>
+            <div class="bar" id="b5" data-label="S5"></div>
+          </div>
+        </div>
+        <div class="footer">Tip: Long-press numbers on mobile keyboard for faster edits.</div>
+      </div>
+    </section>
+  </main>
+
+<script>
+  const el = (id)=>document.getElementById(id);
+  const inputs = ['m1','m2','m3','m4','m5'].map(el);
+
+  function parseVal(v){
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function validateMarks(marks, maxEach){
+    const errors = [];
+    if (!Number.isFinite(maxEach) || maxEach <= 0){
+      errors.push("Max per subject invalid (use a positive number).");
+    }
+    marks.forEach((m,i)=>{
+      if (m === null) errors.push(`Subject ${i+1}: enter a number.`);
+      else if (m < 0 || m > maxEach) errors.push(`Subject ${i+1}: must be between 0 and ${maxEach}.`);
+    });
+    return errors;
+  }
+
+  function gradeFrom(p){
+    if (p >= 90) return "A+";
+    if (p >= 80) return "A";
+    if (p >= 70) return "B+";
+    if (p >= 60) return "B";
+    if (p >= 50) return "C";
+    if (p >= 40) return "D";
+    return "F";
+  }
+
+  function setBars(marks, maxEach){
+    const ids = ['b1','b2','b3','b4','b5'];
+    marks.forEach((m, i)=>{
+      const h = Math.max(2, Math.min(100, (m/maxEach)*100)); // 2–100%
+      el(ids[i]).style.height = h + '%';
+      el(ids[i]).title = `S${i+1}: ${m} / ${maxEach}`;
+    });
+  }
+
+  function setRing(p){
+    const ring = el('ring');
+    ring.style.setProperty('--p', Math.max(0, Math.min(100, p)));
+    el('pct').textContent = `${p.toFixed(2)}%`;
+  }
+
+  function showMsg(text, type=''){
+    const m = el('msg');
+    m.className = 'msg ' + (type||'');
+    m.textContent = text;
+  }
+
+  el('calcBtn').addEventListener('click', ()=>{
+    const marks = inputs.map(inp => parseVal(inp.value));
+    const maxEach = parseVal(el('maxEach').value) ?? 100;
+
+    const errs = validateMarks(marks, maxEach);
+    if (errs.length){
+      showMsg('Fix errors: ' + errs.join(' | '), 'err');
+      return;
+    }
+
+    const total = marks.reduce((a,b)=>a+b,0);
+    const totalMax = maxEach * 5;
+    const pct = (total / totalMax) * 100;
+    const avg = total / 5;
+
+    el('total').textContent = `${total.toFixed(2)} / ${totalMax}`;
+    el('avg').textContent = avg.toFixed(2);
+    el('grade').textContent = gradeFrom(pct);
+    setRing(pct);
+    setBars(marks, maxEach);
+
+    showMsg('Calculated successfully ✅', 'ok');
+  });
+
+  el('clearBtn').addEventListener('click', ()=>{
+    inputs.forEach(i=> i.value = '');
+    el('maxEach').value = 100;
+    el('total').textContent = '0 / 500';
+    el('avg').textContent = '0.00';
+    el('grade').textContent = '-';
+    setRing(0);
+    setBars([0,0,0,0,0], 100);
+    showMsg('Cleared. Enter new marks to calculate.', 'warn');
+  });
+
+  // initial bars
+  setBars([0,0,0,0,0], 100);
+  setRing(0);
+</script>
+</body>
+</html>
